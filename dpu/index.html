@@ -56,7 +56,7 @@ ol.steps pre.wire{margin:.5em 0}
 </head>
 <body>
 <main>
-<p class="sub">Declarative partial updates &middot; <code>&lt;template for&gt;</code> &middot; Chromium 156 &middot; updated November 18, 2026</p>
+<p class="sub">Declarative partial updates &middot; <code>&lt;template for&gt;</code> &middot; Chromium 156 to 158 &middot; updated December 1, 2026</p>
 <h1>template for in streaming SSR: results, batching and gaps</h1>
 
 <p>React, Preact and Solid stream late Suspense content as hidden HTML plus a script that moves it into place. <code>&lt;template for&gt;</code> lets the browser do that move instead. We built it into all three. In our Chromium runs it used 37% to 55% less main-thread time than React's <code>$RC</code> at the same reveal policy, with level bytes and patch timing.</p>
@@ -78,7 +78,7 @@ ol.steps pre.wire{margin:.5em 0}
   <li>A native patch can't be batched or delayed, so React and Solid apply patches in script when scripts run.</li>
   <li>View transitions, SVG and MathML, style ordering and hydration state still need script.</li>
   <li>Only Chromium supports it. Other browsers use the script fallback.</li>
-  <li>The 37% to 55% result comes from a benchmark build that batches on the server, not from the PR's client-side batching.</li>
+  <li>The 37% to 55% result comes from a benchmark build that batches on the server. The PR batches on the client, where Chromium is level at 60 boundaries and slower above (<a href="#pr-vs-193">PR vs React 19.3</a>).</li>
 </ul>
 </div>
 </div>
@@ -111,7 +111,7 @@ ol.steps pre.wire{margin:.5em 0}
 
 <h2 id="batching">How batching works</h2>
 <p>React batches reveals on purpose. The first boundary to complete starts a timer. Every boundary that completes before the timer fires is revealed with it, in one pass. The next group waits at least 300&nbsp;ms after the previous reveal, so content doesn't pop in one boundary at a time.</p>
-<p>A native <code>&lt;template for&gt;</code> can't wait for a timer (<a href="#g1">gap 1</a>). So when scripts run, the PR takes the ranges away from the parser and applies the patches itself, on the same timer and with the same reveal function as <code>$RC</code>. This describes PR head <a href="https://github.com/MaxwellCohen/react/commit/7b29f02056af380dbc83996276153785b204438b"><code>7b29f02</code></a> (November 12, 2026).</p>
+<p>A native <code>&lt;template for&gt;</code> can't wait for a timer (<a href="#g1">gap 1</a>). So when scripts run, the PR takes the ranges away from the parser and applies the patches itself, on the same timer and with the same reveal function as <code>$RC</code>. This describes the runtime at <a href="https://github.com/MaxwellCohen/react/commit/a6cf696c85d1ca97b6412d309c23250a686b21cf"><code>a6cf696</code></a> (December 1, 2026), which is the sentinel format plus the review fixes.</p>
 
 <h3>Three batching policies</h3>
 <p>The results below use three policies. Compare rows only within one policy.</p>
@@ -126,22 +126,25 @@ ol.steps pre.wire{margin:.5em 0}
 
 <h3>Step by step, with scripts on</h3>
 <ol class="steps">
-  <li><strong>The server sends the shell.</strong> Each pending boundary is a fallback inside a range, followed by one script call:
+  <li><strong>The server sends the shell.</strong> Each pending boundary is a fallback inside a range. One script after the shell defines the runtime and calls it:
 <pre class="wire">&lt;!--$?--&gt;&lt;?start name="B:0"&gt;Loading…&lt;?end&gt;&lt;!--/$--&gt;
-&lt;script&gt;$RP()&lt;/script&gt;</pre></li>
-  <li><strong><code>$RP()</code> disarms the ranges.</strong> It walks the document with a <code>TreeWalker</code> and replaces each <code>&lt;?start&gt;</code> and <code>&lt;?end&gt;</code> processing instruction with a comment. A comment isn't a patch target, so the browser leaves later <code>&lt;template for&gt;</code> elements in the DOM unapplied. It also stores each marker in a <code>Map</code> by id.</li>
+&lt;script&gt;…$RP runtime…;$RP()&lt;/script&gt;</pre>
+  With the external runtime, <code>&lt;template data-rpi=""&gt;&lt;/template&gt;&lt;script&gt;&lt;/script&gt;</code> takes the place of that script, and no inline script runs at all.</li>
+  <li><strong><code>$RP()</code> disarms the ranges.</strong> It walks the document with a <code>TreeWalker</code> and replaces each <code>&lt;?start&gt;</code> and <code>&lt;?end&gt;</code> processing instruction with a comment. A comment isn't a patch target, so the browser leaves later <code>&lt;template for&gt;</code> elements in the DOM unapplied. It also stores each marker in a <code>Map</code> by id. It only takes React's own markers: the name must end in <code>B:</code> and a hex number, and the marker must follow <code>&lt;!--$?--&gt;</code>. A page's own <code>&lt;?start name="B:1"&gt;</code> is left alone.</li>
   <li><strong><code>$RP()</code> starts watching the stream.</strong> It attaches a <code>MutationObserver</code> (child list only) to the element the stream is appended to. It records the shell's paint time in <code>$RT</code> on the next animation frame.</li>
   <li><strong>The server sends each group of completed boundaries.</strong> Each group is one or more templates followed by an empty comment, the sentinel. The sentinel tells the runtime that every template before it is fully parsed.
 <pre class="wire">&lt;template for="B:0"&gt;…content…&lt;/template&gt;
 &lt;template for="B:1"&gt;…content…&lt;/template&gt;
 &lt;!----&gt;</pre>
-  If a group must wait for a stylesheet, or needs a helper the page doesn't have yet, the server writes <code>&lt;script&gt;$RP()&lt;/script&gt;</code> instead of the sentinel.</li>
-  <li><strong>The runtime queues each template.</strong> When the observer sees the sentinel, it removes each template before it and looks up its marker. It changes the boundary's <code>&lt;!--$?--&gt;</code> to <code>&lt;!--$~--&gt;</code> (queued), so hydration doesn't client-render it while it waits. It then pushes the marker and the template content onto <code>$RB</code>, the batch array <code>$RC</code> also uses.</li>
+  If a group needs a helper the page doesn't have yet, the server ends it with <code>&lt;script&gt;…helper…;$RP()&lt;/script&gt;</code> instead of the sentinel. The helpers are <code>$RPN</code> for SVG and MathML, <code>$RPH</code> for late styles and stylesheets, and the view transitions upgrade. Each is sent once.</li>
+  <li><strong>The runtime queues each template.</strong> When the observer sees the sentinel, it removes each template before it and looks up its marker. A template is only taken when its id was one of React's markers, so a page's own <code>&lt;template for&gt;</code> stays where it is. A second template for a boundary that is no longer pending is dropped. It changes the boundary's <code>&lt;!--$?--&gt;</code> to <code>&lt;!--$~--&gt;</code> (queued), so hydration doesn't client-render it while it waits. It then pushes the marker and the template content onto <code>$RB</code>, the batch array <code>$RC</code> also uses.</li>
   <li><strong>The first entry in a batch sets the timer.</strong> If the shell hasn't painted yet, the reveal runs on the next animation frame, with a 250&nbsp;ms timeout as a backup. Otherwise it runs at <code>$RT</code> + 300&nbsp;ms. Between 2,000 and 2,300&nbsp;ms after navigation start, it runs at 2,300&nbsp;ms instead, as <code>$RC</code> does. It's always a timer, so templates parsed in the same task join the batch.</li>
   <li><strong><code>$RV</code> reveals the whole batch.</strong> This is the same function <code>$RC</code> uses. It swaps every fallback in the batch for its content, marks each boundary <code>&lt;!--$--&gt;</code> (complete), sets <code>$RT</code> to now and schedules hydration retries.</li>
+  <li><strong>Late stylesheets hold their group.</strong> A late stylesheet goes out as a render-blocking <code>&lt;link&gt;</code> in front of its patch. <code>$RPH</code> moves it into <code>&lt;head&gt;</code> in precedence order, with <code>moveBefore</code> where the browser has it so the sheet isn't loaded again. The patches behind it wait until it has loaded or failed.</li>
+  <li><strong>SVG and MathML content uses a different attribute.</strong> It ships as <code>&lt;template data-rpf="B:0"&gt;</code>, which no parser applies. <code>$RPN</code> reparses it in the namespace of the boundary's parent.</li>
   <li><strong>The runtime cleans up at <code>DOMContentLoaded</code>.</strong> It disconnects the observer and queues any <code>&lt;template for&gt;</code> still in the document.</li>
 </ol>
-<p>With scripts disabled or blocked, step 2 never runs. The processing instructions stay in place, and the browser applies each template as it parses it, with no batching. In Firefox and WebKit, the markers already parse as comments, so the script path above is the only path.</p>
+<p>With scripts disabled or blocked, step 2 never runs. The processing instructions stay in place, and the browser applies each template as it parses it, with no batching. SVG and MathML boundaries keep their fallback in that case. In Firefox and WebKit, the markers already parse as comments, so the script path above is the only path.</p>
 
 <h3 id="solid-batching">How Solid does it</h3>
 <p>Solid 2 (<a href="https://github.com/MaxwellCohen/solid/pull/2">MaxwellCohen/solid#2</a>) disarms the ranges the same way React does, but it has no reveal timer. Solid reveals each fragment as soon as its script runs, unless the app or a stylesheet asks it to wait.</p>
@@ -159,7 +162,26 @@ ol.steps pre.wire{margin:.5em 0}
 <p>With scripts off, Chromium patches eager fragments natively. Grouped, style-gated and errored fragments stay on their fallback, as they do today.</p>
 
 <h2 id="numbers">Results</h2>
-<div class="note">The React numbers below were measured before PR head <code>7b29f02</code>, which replaced the per-group <code>$RP("B:0")</code> script with the sentinel. They haven't been re-run at that head. The inline <code>$RP</code> runtime at <code>7b29f02</code> is 2,598&nbsp;B raw and about 1,275&nbsp;B gzip, including <code>$RV</code>.</div>
+<h3 id="pr-vs-193">React Fizz PR vs React 19.3, sentinel format</h3>
+<p>The PR as it ships: no script per boundary, client throttle. Medians from a replay of the PR's real Fizz output at 60, 500 and 2,000 boundaries. Chromium 156, Firefox and WebKit from Playwright 1.64.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Metric</th><th class="n">60</th><th class="n">500</th><th class="n">2,000</th></tr></thead>
+<tbody>
+<tr><td>Document gzip, 19.3 (B)</td><td class="n">1,614</td><td class="n">8,202</td><td class="n">30,370</td></tr>
+<tr><td>Document gzip, PR (B)</td><td class="n bad">2,081</td><td class="n good">6,159</td><td class="n good">19,762</td></tr>
+<tr><td>Parse + announce, WebKit, 19.3 (ms)</td><td class="n">3</td><td class="n">7</td><td class="n">21</td></tr>
+<tr><td>Parse + announce, WebKit, PR (ms)</td><td class="n good">2</td><td class="n good">4</td><td class="n good">10</td></tr>
+<tr><td>Parse + announce, Firefox, 19.3 (ms)</td><td class="n">9</td><td class="n">14</td><td class="n">37</td></tr>
+<tr><td>Parse + announce, Firefox, PR (ms)</td><td class="n">9</td><td class="n">15</td><td class="n good">31</td></tr>
+<tr><td>Parse + announce, Chromium, 19.3 (ms)</td><td class="n">3</td><td class="n">7</td><td class="n">18</td></tr>
+<tr><td>Parse + announce, Chromium, PR (ms)</td><td class="n">4</td><td class="n bad">13</td><td class="n bad">134</td></tr>
+<tr><td>TaskDuration, Chromium, 19.3 (ms)</td><td class="n">21</td><td class="n">65</td><td class="n">132</td></tr>
+<tr><td>TaskDuration, Chromium, PR (ms)</td><td class="n">21</td><td class="n bad">72</td><td class="n bad">259</td></tr>
+</tbody>
+</table></div>
+<p class="cap">"Parse + announce" is <code>responseStart</code> to <code>DOMContentLoaded</code> with the document in one write. TaskDuration is one flush per boundary, at 19.3's reveal policy. Raw documents are level at 60 and 13% to 15% smaller at 500 and 2,000. The gzip break-even was about 190 boundaries when this was measured.</p>
+<p>The Chromium loss is in the browser, not in <code>$RP</code>. Chromium resolves every <code>&lt;template for&gt;</code> by walking the DOM, at about 2.4&nbsp;ns per node (<a href="#g9">gap 9</a>). That is 0.1&nbsp;ms at 60 boundaries, about 6&nbsp;ms at 500 and over 100&nbsp;ms at 2,000.</p>
+<div class="note">This table was measured at the sentinel head <code>7b29f02</code>. The review fixes at <a href="https://github.com/MaxwellCohen/react/commit/a6cf696c85d1ca97b6412d309c23250a686b21cf"><code>a6cf696</code></a> added 615&nbsp;B raw and 263&nbsp;B gzip to <code>$RP</code>, once per document, and weren't re-benchmarked. The tables below this one predate the sentinel format.</div>
 
 <h3>React Fizz, server hold (300&nbsp;ms)</h3>
 <p>Main-thread TaskDuration, median ms. Chromium 156, 20 interleaved runs per cell, hydration off. Every row reveals in the same 300&nbsp;ms window, so the difference is the mechanism.</p>
@@ -187,7 +209,7 @@ ol.steps pre.wire{margin:.5em 0}
 <tr><td>Use one hydration observer per document</td><td>flat 2,000 + hydrate</td><td class="n bad">1,910&dagger;</td><td class="n good">261&dagger;</td></tr>
 </tbody>
 </table></div>
-<p class="cap">* Before the fix, the 500-parent nested case often didn't finish loading within 30&nbsp;s. &dagger; Total task time (ms), not ScriptDuration. Observer callbacks fell from about 2.1&nbsp;M to about 1.8&nbsp;k. Flat 2,000 ScriptDuration is now in line with classic <code>$RC</code> (about 22&nbsp;ms in the server-hold run). <code>7b29f02</code> later replaced the first row's per-group script with the sentinel. <a href="data/collector-map-HEAD-RESULTS.html">Full notes</a>.</p>
+<p class="cap">* Before the fix, the 500-parent nested case often didn't finish loading within 30&nbsp;s. &dagger; Total task time (ms), not ScriptDuration. Observer callbacks fell from about 2.1&nbsp;M to about 1.8&nbsp;k. Flat 2,000 ScriptDuration is now in line with classic <code>$RC</code> (about 22&nbsp;ms in the server-hold run). <code>7b29f02</code> later replaced the first row's per-group script with the sentinel, which took flat 2,000 parse + announce in WebKit from 27&nbsp;ms to 10&nbsp;ms. <a href="data/collector-map-HEAD-RESULTS.html">Full notes</a>.</p>
 
 <h3>React Fizz, no batching</h3>
 <p>The server flushes each boundary as it completes, and the browser applies it at once. This shows what Chromium does when every patch commits immediately.</p>
@@ -211,7 +233,7 @@ ol.steps pre.wire{margin:.5em 0}
 <tr><td>Declarative, raw / gzip</td><td class="n">13,154 / 1,984</td><td class="n">101,610 / 10,250</td><td class="n">408,110 / 37,972</td></tr>
 </tbody>
 </table></div>
-<p class="cap">Measured on the server-hold benchmark build. The runtime is sent once per page. Classic <code>$RC</code> plus <code>$RV</code> is 845 / 500&nbsp;B (raw / gzip). <code>$RP</code> was 4,444 / 1,911&nbsp;B before <code>7b29f02</code> and is 2,598 / about 1,275&nbsp;B at <code>7b29f02</code>. The MutationObserver polyfill is 2,533 / 1,112&nbsp;B.</p>
+<p class="cap">Measured on the server-hold benchmark build. The runtime is sent once per page. Classic <code>$RC</code> plus <code>$RV</code> is 845 / 500&nbsp;B (raw / gzip). <code>$RP</code> was 4,444 / 1,911&nbsp;B before <code>7b29f02</code>, 2,598 / 1,275&nbsp;B at <code>7b29f02</code>, and is 3,213 / 1,538&nbsp;B at <code>a6cf696</code>. The gated helpers are 616 / 376&nbsp;B (<code>$RPN</code>) and 886 / 519&nbsp;B (<code>$RPH</code>). The MutationObserver polyfill is 2,533 / 1,112&nbsp;B.</p>
 
 <h3>Preact</h3>
 <p>preact-render-to-string <code>main</code> against <a href="https://github.com/preactjs/preact-render-to-string/pull/490">#490</a>, which merged on November 12, 2026. #490 sends a React-style init script and a script per chunk. Three browsers, deployed Workers, 5 interleaved runs per cell, measured on the #490 branch on November 9, 2026, before it merged.</p>
@@ -251,8 +273,9 @@ ol.steps pre.wire{margin:.5em 0}
 <h2 id="lacking">What's missing</h2>
 <ul>
   <li><strong>React never uses the native path when scripts run.</strong> To batch on the client without holding bytes on the server, the PR disarms native patching and applies in script (<a href="#batching">How batching works</a>). Native patching only happens with scripts disabled or blocked, and then it isn't batched.</li>
-  <li><strong>The PR's client throttle has no equal-policy TaskDuration run yet.</strong> The 37% to 55% table uses the server-hold build. The PR-head numbers predate <code>7b29f02</code>.</li>
-  <li><strong>The React diff is large.</strong> PR #25 is thousands of lines across about 33 files, behind a flag that's off in every build. Most of the runtime code covers the platform gaps below.</li>
+  <li><strong>The PR's client throttle doesn't match the server-hold result in Chromium.</strong> The 37% to 55% table uses the server-hold build. At 19.3's reveal policy the PR is level at 60 boundaries and takes 72&nbsp;ms vs 65&nbsp;ms at 500 and 259&nbsp;ms vs 132&nbsp;ms at 2,000 (<a href="#pr-vs-193">PR vs React 19.3</a>).</li>
+  <li><strong>A stylesheet that fails to load doesn't client-render the boundary.</strong> <code>$RR</code> does that today. The PR reveals the patch without the sheet.</li>
+  <li><strong>The React diff is large.</strong> PR #25 adds about 3,500 lines across 35 files, behind a flag that's off in every build. Most of the runtime code covers the platform gaps below.</li>
   <li><strong>Only Chromium supports it.</strong> Firefox and WebKit need the script fallback, and a strict CSP without a nonce blocks that.</li>
   <li><strong>A MutationObserver polyfill doesn't scale.</strong> It costs 2&times; classic at 500 boundaries and 6.7&times; at 2,000.</li>
   <li><strong>The evidence is thin in places.</strong> All runs used one machine. Main-thread cost was measured in Chromium only, with hydration off. We didn't measure slow CPUs, throttled networks, real wire compression or intermediate visual states.</li>
@@ -294,7 +317,7 @@ ol.steps pre.wire{margin:.5em 0}
 <h3><span>4</span>Patch content is parsed as HTML, also inside SVG and MathML</h3>
 <dl>
 <dt>Today</dt><dd>Template content is parsed in the HTML namespace wherever the target sits. The parser also rewrites <code>&lt;image&gt;</code> to <code>&lt;img&gt;</code>.</dd>
-<dt>Workaround</dt><dd>The script reparses the content in the parent's namespace and restores SVG <code>&lt;image&gt;</code>. Preact does the same reparse.</dd>
+<dt>Workaround</dt><dd>React sends this content as <code>&lt;template data-rpf&gt;</code>, which no parser applies, so a native patch can't create HTML elements inside an <code>&lt;svg&gt;</code> (confirmed in Chrome 158). The script reparses the content in the parent's namespace and restores SVG <code>&lt;image&gt;</code>. Without script these boundaries keep their fallback. Preact does the same reparse.</dd>
 <dt>Ask</dt><dd>Parse the content with the target range's parent as the context element, as <code>innerHTML</code> does.</dd>
 </dl>
 </div>
@@ -303,7 +326,7 @@ ol.steps pre.wire{margin:.5em 0}
 <h3><span>5</span>A patch can't wait for, or place, its styles</h3>
 <dl>
 <dt>Today</dt><dd>A patch writes only into its range. It can't add to <code>&lt;head&gt;</code> or wait for a stylesheet.</dd>
-<dt>Workaround</dt><dd>Late stylesheets go out as a render-blocking <code>&lt;link&gt;</code> before the patch. Late <code>&lt;style&gt;</code> rules arrive inside the patch, and the script moves them into precedence order in <code>&lt;head&gt;</code>. Without script they stay put, and the cascade order can differ.</dd>
+<dt>Workaround</dt><dd>Late stylesheets go out as a render-blocking <code>&lt;link&gt;</code> before the patch, which stalls a parser that applies the patch itself. Late <code>&lt;style&gt;</code> rules arrive inside the patch. The script moves both into precedence order in <code>&lt;head&gt;</code> and holds the patches behind a stylesheet until it has loaded or failed. Without script they stay put, and the cascade order can differ.</dd>
 <dt>Ask</dt><dd>A patch group that can target several ranges, or a way to declare resources a patch must wait for.</dd>
 </dl>
 </div>
@@ -312,7 +335,7 @@ ol.steps pre.wire{margin:.5em 0}
 <h3><span>6</span>A patch with no matching range stays in the document</h3>
 <dl>
 <dt>Today</dt><dd>If no range has that name, the <code>&lt;template for&gt;</code> stays in the DOM. This happens when the client rendered the boundary first or its parent was removed.</dd>
-<dt>Workaround</dt><dd>The script removes leftover templates.</dd>
+<dt>Workaround</dt><dd>The script removes leftover templates whose id was one of React's markers. It leaves a page's own templates alone.</dd>
 <dt>Ask</dt><dd>Define the behavior. Consider discarding the patch or reporting it through the event in gap 2.</dd>
 </dl>
 </div>
@@ -338,7 +361,7 @@ ol.steps pre.wire{margin:.5em 0}
 <h3><span>9</span>A template whose target was disarmed still costs a document search</h3>
 <dl>
 <dt>Today</dt><dd>The solid#2 analysis found that when a <code>&lt;template for&gt;</code> finds no live range, the parser searches the document for one. Disarming every range, as React and Solid do, makes every template pay that search.</dd>
-<dt>Cost</dt><dd>Solid measured total load at flat 2,000 boundaries of 216&nbsp;ms vs 73&nbsp;ms on <code>next</code>, with swap script time level.</dd>
+<dt>Cost</dt><dd>Solid measured total load at flat 2,000 boundaries of 216&nbsp;ms vs 73&nbsp;ms on <code>next</code>, with swap script time level. React measured about 2.4&nbsp;ns per DOM node per template, in Chrome 156 and 157: 134&nbsp;ms vs 18&nbsp;ms from <code>responseStart</code> to <code>DOMContentLoaded</code> at 2,000 boundaries. The native path pays a shorter walk, up to the marker.</dd>
 <dt>Ask</dt><dd>A cheaper way to opt out of native apply than removing the range, such as an attribute on the range or the template. Gap 1 would remove the need to opt out.</dd>
 </dl>
 </div>
@@ -351,9 +374,9 @@ ol.steps pre.wire{margin:.5em 0}
   <li><strong>Run one small script after the shell.</strong> It's the fallback for other browsers, the place to batch reveals, and where the gaps above get covered. Observe only the element the stream is appended to, not the whole page.</li>
   <li><strong>Keep one protocol.</strong> Handle SVG, view transitions, resume and late styles on the same markers in that script, so you can drop each one when the platform covers it.</li>
 </ol>
-<pre class="wire">&lt;!-- React PR #25, head 7b29f02 --&gt;
+<pre class="wire">&lt;!-- React PR #25, a6cf696 --&gt;
 &lt;!--$?--&gt;&lt;?start name="B:0"&gt;Loading…&lt;?end&gt;&lt;!--/$--&gt;
-&lt;script&gt;$RP()&lt;/script&gt;
+&lt;script&gt;…$RP runtime…;$RP()&lt;/script&gt;
 &lt;!-- later, one group --&gt;
 &lt;template for="B:0"&gt;…content…&lt;/template&gt;
 &lt;!----&gt;</pre>
@@ -367,6 +390,11 @@ ol.steps pre.wire{margin:.5em 0}
   <td>React fork PR</td>
   <td>Fizz with <code>&lt;template for&gt;</code> behind <code>enableFizzDeclarativePatching</code>. <code>$RP</code> covers client batching, SVG and MathML, view transitions, late styles and stylesheets, resume and the external runtime.</td>
   <td><a href="https://github.com/MaxwellCohen/react/pull/25">MaxwellCohen/react#25</a></td>
+</tr>
+<tr>
+  <td>React preview build</td>
+  <td>The PR's branch with the flag turned on, published on every push. Pass <code>unstable_declarativePatching: true</code> to the server render.<br><code>npm i https://pkg.pr.new/MaxwellCohen/react/react@25 https://pkg.pr.new/MaxwellCohen/react/react-dom@25 https://pkg.pr.new/MaxwellCohen/react/scheduler@25</code></td>
+  <td><a href="https://github.com/MaxwellCohen/react/pull/25">PR description</a></td>
 </tr>
 <tr>
   <td>PR-head re-bench notes</td>
@@ -415,7 +443,8 @@ ol.steps pre.wire{margin:.5em 0}
   <li>React timing uses the same harness with late hydration, 16 to 2,000 boundaries. Patch lag is level between variants at the same window. <a href="data/fair-bench/chromium-timing-1x.html">Timing tables</a>.</li>
   <li>Preact: Playwright Chromium, Firefox and WebKit against deployed Workers, 5 interleaved runs per cell. Gzip figures are estimates.</li>
   <li>Solid: Chrome 157 figures from the solid#2 description, not re-run here. Median of 3 runs.</li>
-  <li><code>$RP</code> size at <code>7b29f02</code>: the inline <code>patchDeclarativeBoundaries</code> string, gzipped with Node's default level.</li>
+  <li>PR vs React 19.3: a replay of the PR's real Fizz output at <code>7b29f02</code>. Chromium 156 through CDP, Firefox and WebKit from Playwright 1.64.</li>
+  <li><code>$RP</code> size at <code>a6cf696</code>: the inline <code>patchDeclarativeBoundaries</code> string, gzipped with Node's default level.</li>
   <li>All runs used one machine. Please challenge the harness.</li>
 </ul>
 </details>
