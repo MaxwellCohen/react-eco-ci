@@ -350,10 +350,20 @@ ol.steps pre.wire{margin:.5em 0}
 </div>
 
 <div class="gap" id="g8">
-<h3><span>8</span>At high counts, native can cost more than a script batch</h3>
+<h3><span>8</span>At high counts, native cost more than a script batch (fixed in Chrome Canary)</h3>
 <dl>
-<dt>Today</dt><dd>Under the same 300&nbsp;ms policy, native and script-applied are level up to 500 boundaries. At 2,000, native takes 222&nbsp;ms and script-applied 113&nbsp;ms. With <code>$RP</code> stubbed out, native ScriptDuration drops to about 0, so the extra time isn't library script. It's in the browser's apply or layout path. We don't know yet whether that's expected cost or a Chromium bug.</dd>
-<dt>Ask</dt><dd>A Chromium performance investigation, not a spec change. This is separate from the no-batching vs classic comparison, which is mostly cadence plus <code>$RP</code>.</dd>
+<dt>What we saw</dt><dd>Under the same 300&nbsp;ms policy, native and script-applied were level up to 500 boundaries. At 2,000, native took 222&nbsp;ms and script-applied 113&nbsp;ms in Chromium 156. With <code>$RP</code> stubbed out, native ScriptDuration dropped to about 0, so the extra time wasn't library script. It was in the browser's apply path.</dd>
+<dt>Status</dt><dd>A Chromium bug, <a href="https://issues.chromium.org/issues/590209746">issue 590209746</a>, fixed in Canary. No spec change is needed. Re-measured on December 1, 2026: in Canary 160.0.8195.4 native is faster than script-applied at both counts, and script-applied is unchanged.
+<div class="tablewrap"><table>
+<thead><tr><th>Variant</th><th class="n">Chrome 158.0.8127.36</th><th class="n">Canary 160.0.8195.4</th></tr></thead>
+<tbody>
+<tr><td>Native apply, 500</td><td class="n">150.7</td><td class="n good">94.9</td></tr>
+<tr><td>Script-applied (<code>$RP</code>), 500</td><td class="n">126.1</td><td class="n">133.6</td></tr>
+<tr><td>Native apply, 2,000</td><td class="n bad">590.5</td><td class="n good">243.9</td></tr>
+<tr><td>Script-applied (<code>$RP</code>), 2,000</td><td class="n">329.7</td><td class="n">326.4</td></tr>
+</tbody>
+</table></div>
+<p class="cap">Main-thread TaskDuration, median ms of 10 runs, headless, one 300&nbsp;ms server hold. This is a smaller harness than the one behind the server-hold table, so compare within this table only. The server-hold table and the 2,000 column of the other Chromium tables predate the fix.</p></dd>
 </dl>
 </div>
 
