@@ -1,0 +1,114 @@
+{
+ "config": {
+  "off": "dec-cc-off",
+  "on": "dec-cc-on",
+  "node": "v26.13.0"
+ },
+ "bytes": {
+  "/ppr/dec-cc-off": {
+   "status": 200,
+   "raw": 184864,
+   "gzip": 17250,
+   "flight": 125424,
+   "J": 0,
+   "stubs": 0,
+   "deterministic": false
+  },
+  "/ppr-offpath/dec-cc-off": {
+   "status": 200,
+   "raw": 185248,
+   "gzip": 17390,
+   "flight": 125691,
+   "J": 0,
+   "stubs": 0,
+   "deterministic": false
+  },
+  "/static/dec-cc-off": {
+   "status": 200,
+   "raw": 183580,
+   "gzip": 16465,
+   "flight": 125258,
+   "J": 0,
+   "stubs": 0,
+   "deterministic": true
+  },
+  "/ppr/dec-cc-on": {
+   "status": 200,
+   "raw": 63772,
+   "gzip": 7184,
+   "flight": 4332,
+   "J": 0,
+   "stubs": 0,
+   "deterministic": false
+  },
+  "/ppr-offpath/dec-cc-on": {
+   "status": 200,
+   "raw": 64133,
+   "gzip": 7268,
+   "flight": 4576,
+   "J": 0,
+   "stubs": 0,
+   "deterministic": false
+  },
+  "/static/dec-cc-on": {
+   "status": 200,
+   "raw": 70131,
+   "gzip": 9137,
+   "flight": 11809,
+   "J": 0,
+   "stubs": 397,
+   "deterministic": true
+  }
+ },
+ "stored": {
+  "static/dec-cc-off": {
+   "bytes": 105830,
+   "stubs": 0
+  },
+  "ppr/dec-cc-off": "none",
+  "ppr-offpath/dec-cc-off": "none",
+  "static/dec-cc-on": {
+   "bytes": 105831,
+   "stubs": 0
+  },
+  "ppr/dec-cc-on": "none",
+  "ppr-offpath/dec-cc-on": "none"
+ },
+ "browser": {
+  "dec-cc-off": {
+   "rows/ppr": 500,
+   "rows/ppr-offpath": 500,
+   "counter": "count 2",
+   "rows/static": 500,
+   "navStaticRows": 500,
+   "navPprRows": 500,
+   "backRows": 500,
+   "counterAfterBack": "count 1",
+   "rscRequests": [
+    "/static",
+    "/ppr"
+   ],
+   "logs": [],
+   "nlogs": 0
+  },
+  "dec-cc-on": {
+   "domMatchesOff/ppr": true,
+   "rows/ppr": 500,
+   "domMatchesOff/ppr-offpath": true,
+   "rows/ppr-offpath": 500,
+   "counter": "count 2",
+   "domMatchesOff/static": true,
+   "rows/static": 500,
+   "navStaticRows": 500,
+   "navPprRows": 500,
+   "backRows": 500,
+   "counterAfterBack": "count 1",
+   "rscRequests": [
+    "/static",
+    "/ppr"
+   ],
+   "logs": [],
+   "nlogs": 0
+  }
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "bytes": {
+  "/static-table/dec-tpl-off": {
+   "flight": 765509,
+   "gzip": 108879,
+   "status": 200
+  },
+  "/static-table/dec-tpl-on": {
+   "flight": 36113,
+   "gzip": 59198,
+   "status": 200
+  },
+  "/ppr/dec-cc-off": {
+   "flight": 125424,
+   "gzip": 17251,
+   "status": 200
+  },
+  "/static/dec-cc-off": {
+   "flight": 125258,
+   "gzip": 16465,
+   "status": 200
+  },
+  "/ppr/dec-cc-on": {
+   "flight": 4332,
+   "gzip": 7186,
+   "status": 200
+  },
+  "/static/dec-cc-on": {
+   "flight": 11809,
+   "gzip": 9137,
+   "status": 200
+  }
+ },
+ "stored": {
+  "static-table/dec-tpl-off": {
+   "bytes": 680760,
+   "stubs": 0
+  },
+  "static-table/dec-tpl-on": {
+   "bytes": 680758,
+   "stubs": 0
+  },
+  "static/dec-cc-off": {
+   "bytes": 105830,
+   "stubs": 0
+  },
+  "static/dec-cc-on": {
+   "bytes": 105831,
+   "stubs": 0
+  }
+ },
+ "summary": {
+  "refresh": {
+   "dec-tpl-off": [
+    18,
+    15
+   ],
+   "dec-tpl-on": [
+    20,
+    10
+   ]
+  },
+  "mem": {
+   "dec-tpl-off": {
+    "onTableNodes": 14343,
+    "onTableHeapMB": 4.46,
+    "awayNodes": 255,
+    "awayHeapMB": 4.14
+   },
+   "dec-tpl-on": {
+    "onTableNodes": 14163,
+    "onTableHeapMB": 3.17,
+    "awayNodes": 75,
+    "awayHeapMB": 3.75
+   }
+  }
+ },
+ "cc": {
+  "dec-cc-off": {
+   "logs": [],
+   "navRows": 1000,
+   "backRows": 1000
+  },
+  "dec-cc-on": {
+   "logs": [],
+   "domMatches/static": true,
+   "domMatches/ppr": true,
+   "navRows": 1000,
+   "backRows": 1000
+  }
+ }
+}
