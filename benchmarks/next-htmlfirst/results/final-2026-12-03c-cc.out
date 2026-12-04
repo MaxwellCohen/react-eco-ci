@@ -1,0 +1,114 @@
+{
+ "config": {
+  "off": "dec3-cc-off",
+  "on": "dec3-cc-on",
+  "node": "v26.13.0"
+ },
+ "bytes": {
+  "/ppr/dec3-cc-off": {
+   "status": 200,
+   "raw": 184864,
+   "gzip": 17255,
+   "flight": 125425,
+   "J": 0,
+   "stubs": 0,
+   "deterministic": true
+  },
+  "/ppr-offpath/dec3-cc-off": {
+   "status": 200,
+   "raw": 185248,
+   "gzip": 17398,
+   "flight": 125692,
+   "J": 0,
+   "stubs": 0,
+   "deterministic": true
+  },
+  "/static/dec3-cc-off": {
+   "status": 200,
+   "raw": 183580,
+   "gzip": 16471,
+   "flight": 125259,
+   "J": 0,
+   "stubs": 0,
+   "deterministic": true
+  },
+  "/ppr/dec3-cc-on": {
+   "status": 200,
+   "raw": 63773,
+   "gzip": 7193,
+   "flight": 4333,
+   "J": 0,
+   "stubs": 0,
+   "deterministic": false
+  },
+  "/ppr-offpath/dec3-cc-on": {
+   "status": 200,
+   "raw": 64134,
+   "gzip": 7278,
+   "flight": 4577,
+   "J": 0,
+   "stubs": 0,
+   "deterministic": false
+  },
+  "/static/dec3-cc-on": {
+   "status": 200,
+   "raw": 70131,
+   "gzip": 9138,
+   "flight": 11809,
+   "J": 0,
+   "stubs": 397,
+   "deterministic": true
+  }
+ },
+ "stored": {
+  "static/dec3-cc-off": {
+   "bytes": 105831,
+   "stubs": 0
+  },
+  "ppr/dec3-cc-off": "none",
+  "ppr-offpath/dec3-cc-off": "none",
+  "static/dec3-cc-on": {
+   "bytes": 105831,
+   "stubs": 0
+  },
+  "ppr/dec3-cc-on": "none",
+  "ppr-offpath/dec3-cc-on": "none"
+ },
+ "browser": {
+  "dec3-cc-off": {
+   "rows/ppr": 500,
+   "rows/ppr-offpath": 500,
+   "counter": "count 2",
+   "rows/static": 500,
+   "navStaticRows": 500,
+   "navPprRows": 500,
+   "backRows": 500,
+   "counterAfterBack": "count 1",
+   "rscRequests": [
+    "/static",
+    "/ppr"
+   ],
+   "logs": [],
+   "nlogs": 0
+  },
+  "dec3-cc-on": {
+   "domMatchesOff/ppr": true,
+   "rows/ppr": 500,
+   "domMatchesOff/ppr-offpath": true,
+   "rows/ppr-offpath": 500,
+   "counter": "count 2",
+   "domMatchesOff/static": true,
+   "rows/static": 500,
+   "navStaticRows": 500,
+   "navPprRows": 500,
+   "backRows": 500,
+   "counterAfterBack": "count 1",
+   "rscRequests": [
+    "/static",
+    "/ppr"
+   ],
+   "logs": [],
+   "nlogs": 0
+  }
+ }
+}

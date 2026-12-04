@@ -1,0 +1,1090 @@
+{
+ "config": {
+  "ROUNDS": 5,
+  "DURATION": 10,
+  "WARMUP": 10,
+  "SAMPLES": 5,
+  "SEQ": 30,
+  "connections": 16,
+  "variants": [
+   "dec2-tpl-off",
+   "dec2-tpl-on",
+   "dec-tpl-on"
+  ],
+  "pages": [
+   "table",
+   "client-rows"
+  ],
+  "node": "v26.13.0",
+  "loadavgAtEnd": [
+   3.32763671875,
+   3.96728515625,
+   4.18505859375
+  ]
+ },
+ "bytes": {
+  "table/dec2-tpl-off": {
+   "raw": {
+    "median": 1273617,
+    "min": 1273617,
+    "max": 1273617,
+    "n": 5,
+    "samples": [
+     1273617,
+     1273617,
+     1273617,
+     1273617,
+     1273617
+    ]
+   },
+   "gzip": {
+    "median": 108854,
+    "min": 108854,
+    "max": 108854,
+    "n": 5,
+    "samples": [
+     108854,
+     108854,
+     108854,
+     108854,
+     108854
+    ]
+   },
+   "brotli": {
+    "median": 61822,
+    "min": 61822,
+    "max": 61822,
+    "n": 5,
+    "samples": [
+     61822,
+     61822,
+     61822,
+     61822,
+     61822
+    ]
+   },
+   "flight": {
+    "median": 765381,
+    "min": 765381,
+    "max": 765381,
+    "n": 5,
+    "samples": [
+     765381,
+     765381,
+     765381,
+     765381,
+     765381
+    ]
+   },
+   "nonOk": 0
+  },
+  "table/dec2-tpl-on": {
+   "raw": {
+    "median": 534532,
+    "min": 534531,
+    "max": 534533,
+    "n": 5,
+    "samples": [
+     534532,
+     534532,
+     534531,
+     534532,
+     534533
+    ]
+   },
+   "gzip": {
+    "median": 55397,
+    "min": 55396,
+    "max": 55398,
+    "n": 5,
+    "samples": [
+     55397,
+     55397,
+     55396,
+     55398,
+     55397
+    ]
+   },
+   "brotli": {
+    "median": 36011,
+    "min": 36010,
+    "max": 36048,
+    "n": 5,
+    "samples": [
+     36010,
+     36011,
+     36038,
+     36011,
+     36048
+    ]
+   },
+   "flight": {
+    "median": 26296,
+    "min": 26295,
+    "max": 26297,
+    "n": 5,
+    "samples": [
+     26296,
+     26296,
+     26295,
+     26296,
+     26297
+    ]
+   },
+   "nonOk": 0
+  },
+  "table/dec-tpl-on": {
+   "raw": {
+    "median": 534529,
+    "min": 534529,
+    "max": 534530,
+    "n": 5,
+    "samples": [
+     534530,
+     534529,
+     534530,
+     534529,
+     534529
+    ]
+   },
+   "gzip": {
+    "median": 55404,
+    "min": 55403,
+    "max": 55404,
+    "n": 5,
+    "samples": [
+     55404,
+     55403,
+     55404,
+     55404,
+     55403
+    ]
+   },
+   "brotli": {
+    "median": 36011,
+    "min": 36010,
+    "max": 36012,
+    "n": 5,
+    "samples": [
+     36010,
+     36011,
+     36010,
+     36012,
+     36011
+    ]
+   },
+   "flight": {
+    "median": 26293,
+    "min": 26293,
+    "max": 26294,
+    "n": 5,
+    "samples": [
+     26294,
+     26293,
+     26294,
+     26293,
+     26293
+    ]
+   },
+   "nonOk": 0
+  },
+  "client-rows/dec2-tpl-off": {
+   "raw": {
+    "median": 456807,
+    "min": 456807,
+    "max": 456807,
+    "n": 5,
+    "samples": [
+     456807,
+     456807,
+     456807,
+     456807,
+     456807
+    ]
+   },
+   "gzip": {
+    "median": 34719,
+    "min": 34719,
+    "max": 34719,
+    "n": 5,
+    "samples": [
+     34719,
+     34719,
+     34719,
+     34719,
+     34719
+    ]
+   },
+   "brotli": {
+    "median": 21007,
+    "min": 21007,
+    "max": 21007,
+    "n": 5,
+    "samples": [
+     21007,
+     21007,
+     21007,
+     21007,
+     21007
+    ]
+   },
+   "flight": {
+    "median": 257011,
+    "min": 257011,
+    "max": 257011,
+    "n": 5,
+    "samples": [
+     257011,
+     257011,
+     257011,
+     257011,
+     257011
+    ]
+   },
+   "nonOk": 0
+  },
+  "client-rows/dec2-tpl-on": {
+   "raw": {
+    "median": 456850,
+    "min": 456850,
+    "max": 456850,
+    "n": 5,
+    "samples": [
+     456850,
+     456850,
+     456850,
+     456850,
+     456850
+    ]
+   },
+   "gzip": {
+    "median": 34736,
+    "min": 34736,
+    "max": 34736,
+    "n": 5,
+    "samples": [
+     34736,
+     34736,
+     34736,
+     34736,
+     34736
+    ]
+   },
+   "brotli": {
+    "median": 20945,
+    "min": 20945,
+    "max": 20945,
+    "n": 5,
+    "samples": [
+     20945,
+     20945,
+     20945,
+     20945,
+     20945
+    ]
+   },
+   "flight": {
+    "median": 257054,
+    "min": 257054,
+    "max": 257054,
+    "n": 5,
+    "samples": [
+     257054,
+     257054,
+     257054,
+     257054,
+     257054
+    ]
+   },
+   "nonOk": 0
+  },
+  "client-rows/dec-tpl-on": {
+   "raw": {
+    "median": 456847,
+    "min": 456847,
+    "max": 456847,
+    "n": 5,
+    "samples": [
+     456847,
+     456847,
+     456847,
+     456847,
+     456847
+    ]
+   },
+   "gzip": {
+    "median": 34751,
+    "min": 34751,
+    "max": 34751,
+    "n": 5,
+    "samples": [
+     34751,
+     34751,
+     34751,
+     34751,
+     34751
+    ]
+   },
+   "brotli": {
+    "median": 20952,
+    "min": 20952,
+    "max": 20952,
+    "n": 5,
+    "samples": [
+     20952,
+     20952,
+     20952,
+     20952,
+     20952
+    ]
+   },
+   "flight": {
+    "median": 257051,
+    "min": 257051,
+    "max": 257051,
+    "n": 5,
+    "samples": [
+     257051,
+     257051,
+     257051,
+     257051,
+     257051
+    ]
+   },
+   "nonOk": 0
+  }
+ },
+ "rounds": [
+  {
+   "round": 0,
+   "loadavg": 2.642578125,
+   "order": [
+    "dec2-tpl-off",
+    "dec2-tpl-on",
+    "dec-tpl-on"
+   ],
+   "data": {
+    "table/dec2-tpl-off": {
+     "ttfb": 17.728395499994804,
+     "total": 18.45872899999813,
+     "seqBad": 0,
+     "rps": 68.8,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 688
+    },
+    "table/dec2-tpl-on": {
+     "ttfb": 7.645082999995793,
+     "total": 7.817896000000474,
+     "seqBad": 0,
+     "rps": 182,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1820
+    },
+    "table/dec-tpl-on": {
+     "ttfb": 6.70197900000494,
+     "total": 6.876499999998487,
+     "seqBad": 0,
+     "rps": 186.9,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1869
+    },
+    "client-rows/dec2-tpl-off": {
+     "ttfb": 7.51249999999709,
+     "total": 7.729124999998021,
+     "seqBad": 0,
+     "rps": 144,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1440
+    },
+    "client-rows/dec2-tpl-on": {
+     "ttfb": 7.110083999999915,
+     "total": 7.38639599999442,
+     "seqBad": 0,
+     "rps": 168,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1680
+    },
+    "client-rows/dec-tpl-on": {
+     "ttfb": 7.396521000002394,
+     "total": 7.710332999995444,
+     "seqBad": 0,
+     "rps": 164.8,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1648
+    }
+   }
+  },
+  {
+   "round": 1,
+   "loadavg": 2.85595703125,
+   "order": [
+    "dec2-tpl-off",
+    "dec-tpl-on",
+    "dec2-tpl-on"
+   ],
+   "data": {
+    "table/dec2-tpl-off": {
+     "ttfb": 15.937499500003469,
+     "total": 16.576520500006154,
+     "seqBad": 0,
+     "rps": 65.3,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 653
+    },
+    "table/dec-tpl-on": {
+     "ttfb": 6.012874999985797,
+     "total": 6.267728999999235,
+     "seqBad": 0,
+     "rps": 187.3,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1873
+    },
+    "table/dec2-tpl-on": {
+     "ttfb": 4.901187499999651,
+     "total": 5.127937500001281,
+     "seqBad": 0,
+     "rps": 181.5,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1815
+    },
+    "client-rows/dec2-tpl-off": {
+     "ttfb": 7.374208499997621,
+     "total": 7.577916499998537,
+     "seqBad": 0,
+     "rps": 145.6,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1456
+    },
+    "client-rows/dec-tpl-on": {
+     "ttfb": 6.537854499998502,
+     "total": 6.708645999999135,
+     "seqBad": 0,
+     "rps": 176,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1760
+    },
+    "client-rows/dec2-tpl-on": {
+     "ttfb": 6.995416499994462,
+     "total": 7.184957999998005,
+     "seqBad": 0,
+     "rps": 168,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1680
+    }
+   }
+  },
+  {
+   "round": 2,
+   "loadavg": 3.5791015625,
+   "order": [
+    "dec-tpl-on",
+    "dec2-tpl-off",
+    "dec2-tpl-on"
+   ],
+   "data": {
+    "table/dec-tpl-on": {
+     "ttfb": 5.978103999994346,
+     "total": 6.289124999995693,
+     "seqBad": 0,
+     "rps": 192,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1920
+    },
+    "table/dec2-tpl-off": {
+     "ttfb": 15.797791499993764,
+     "total": 16.337520999994013,
+     "seqBad": 0,
+     "rps": 65.3,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 653
+    },
+    "table/dec2-tpl-on": {
+     "ttfb": 6.492062500008615,
+     "total": 6.673104500005138,
+     "seqBad": 0,
+     "rps": 181.6,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1816
+    },
+    "client-rows/dec-tpl-on": {
+     "ttfb": 6.6661664999846835,
+     "total": 6.856207999997423,
+     "seqBad": 0,
+     "rps": 171.2,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1712
+    },
+    "client-rows/dec2-tpl-off": {
+     "ttfb": 7.657166500008316,
+     "total": 7.900999999998021,
+     "seqBad": 0,
+     "rps": 150.1,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1501
+    },
+    "client-rows/dec2-tpl-on": {
+     "ttfb": 6.7285419999971054,
+     "total": 6.917166500003077,
+     "seqBad": 0,
+     "rps": 164.8,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1648
+    }
+   }
+  },
+  {
+   "round": 3,
+   "loadavg": 4.35791015625,
+   "order": [
+    "dec-tpl-on",
+    "dec2-tpl-on",
+    "dec2-tpl-off"
+   ],
+   "data": {
+    "table/dec-tpl-on": {
+     "ttfb": 6.599646000002394,
+     "total": 6.821083499991801,
+     "seqBad": 0,
+     "rps": 193.7,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1937
+    },
+    "table/dec2-tpl-on": {
+     "ttfb": 6.371186999982456,
+     "total": 6.576146000006702,
+     "seqBad": 0,
+     "rps": 184,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1840
+    },
+    "table/dec2-tpl-off": {
+     "ttfb": 12.24214600000414,
+     "total": 12.861521000013454,
+     "seqBad": 0,
+     "rps": 63.7,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 637
+    },
+    "client-rows/dec-tpl-on": {
+     "ttfb": 6.423291499988409,
+     "total": 6.705687499983469,
+     "seqBad": 0,
+     "rps": 174.4,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1744
+    },
+    "client-rows/dec2-tpl-on": {
+     "ttfb": 6.32597900001565,
+     "total": 6.517833500023698,
+     "seqBad": 0,
+     "rps": 171.3,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1713
+    },
+    "client-rows/dec2-tpl-off": {
+     "ttfb": 7.588125000009313,
+     "total": 7.730625000025611,
+     "seqBad": 0,
+     "rps": 145.6,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1456
+    }
+   }
+  },
+  {
+   "round": 4,
+   "loadavg": 4.5185546875,
+   "order": [
+    "dec2-tpl-on",
+    "dec-tpl-on",
+    "dec2-tpl-off"
+   ],
+   "data": {
+    "table/dec2-tpl-on": {
+     "ttfb": 6.160375000006752,
+     "total": 6.326291500008665,
+     "seqBad": 0,
+     "rps": 188.8,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1888
+    },
+    "table/dec-tpl-on": {
+     "ttfb": 6.206957999995211,
+     "total": 6.408999499981292,
+     "seqBad": 0,
+     "rps": 195.2,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1952
+    },
+    "table/dec2-tpl-off": {
+     "ttfb": 12.30239550000988,
+     "total": 12.836041500006104,
+     "seqBad": 0,
+     "rps": 64,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 640
+    },
+    "client-rows/dec2-tpl-on": {
+     "ttfb": 6.543999999994412,
+     "total": 6.7686664999928325,
+     "seqBad": 0,
+     "rps": 171.2,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1712
+    },
+    "client-rows/dec-tpl-on": {
+     "ttfb": 6.718021000007866,
+     "total": 6.913208500016481,
+     "seqBad": 0,
+     "rps": 166.4,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1664
+    },
+    "client-rows/dec2-tpl-off": {
+     "ttfb": 7.189583000028506,
+     "total": 7.414979000022868,
+     "seqBad": 0,
+     "rps": 140.9,
+     "errors": 0,
+     "timeouts": 0,
+     "non2xx": 0,
+     "requests": 1409
+    }
+   }
+  }
+ ],
+ "ratios": {
+  "table/dec2-tpl-on": {
+   "rps": {
+    "median": 2.781010719754977,
+    "min": 2.6453488372093026,
+    "max": 2.95,
+    "n": 5,
+    "samples": [
+     2.6453488372093026,
+     2.7794793261868302,
+     2.781010719754977,
+     2.888540031397174,
+     2.95
+    ],
+    "straddlesOne": false
+   },
+   "ttfb": {
+    "median": 0.43123377972913757,
+    "min": 0.3075254998438484,
+    "max": 0.5204305682990793,
+    "n": 5,
+    "samples": [
+     0.43123377972913757,
+     0.3075254998438484,
+     0.4109474732598653,
+     0.5204305682990793,
+     0.5007459726036124
+    ],
+    "straddlesOne": false
+   },
+   "total": {
+    "median": 0.4235338196904709,
+    "min": 0.3093494500247731,
+    "max": 0.5113039118779048,
+    "n": 5,
+    "samples": [
+     0.4235338196904709,
+     0.3093494500247731,
+     0.4084526960979933,
+     0.5113039118779048,
+     0.49285377427345156
+    ],
+    "straddlesOne": false
+   }
+  },
+  "table/dec-tpl-on": {
+   "rps": {
+    "median": 2.9402756508422665,
+    "min": 2.7165697674418605,
+    "max": 3.05,
+    "n": 5,
+    "samples": [
+     2.7165697674418605,
+     2.8683001531393573,
+     2.9402756508422665,
+     3.040816326530612,
+     3.05
+    ],
+    "straddlesOne": false
+   },
+   "ttfb": {
+    "median": 0.378413906779103,
+    "min": 0.3772784432077622,
+    "max": 0.5390922473886656,
+    "n": 5,
+    "samples": [
+     0.37803641057121634,
+     0.3772784432077622,
+     0.378413906779103,
+     0.5390922473886656,
+     0.5045324709313911
+    ],
+    "straddlesOne": false
+   },
+   "total": {
+    "median": 0.3849497729795112,
+    "min": 0.37253377521275616,
+    "max": 0.5303481213446423,
+    "n": 5,
+    "samples": [
+     0.37253377521275616,
+     0.37810884377073634,
+     0.3849497729795112,
+     0.5303481213446423,
+     0.49929719376322085
+    ],
+    "straddlesOne": false
+   }
+  },
+  "client-rows/dec2-tpl-on": {
+   "rps": {
+    "median": 1.1666666666666667,
+    "min": 1.0979347101932047,
+    "max": 1.2150461320085166,
+    "n": 5,
+    "samples": [
+     1.1666666666666667,
+     1.153846153846154,
+     1.0979347101932047,
+     1.176510989010989,
+     1.2150461320085166
+    ],
+    "straddlesOne": false
+   },
+   "ttfb": {
+    "median": 0.9102057796632247,
+    "min": 0.8336682645591481,
+    "max": 0.9486328600549766,
+    "n": 5,
+    "samples": [
+     0.9464338103164951,
+     0.9486328600549766,
+     0.8787247867719473,
+     0.8336682645591481,
+     0.9102057796632247
+    ],
+    "straddlesOne": false
+   },
+   "total": {
+    "median": 0.9128369075585997,
+    "min": 0.8431185706203709,
+    "max": 0.9556574644602476,
+    "n": 5,
+    "samples": [
+     0.9556574644602476,
+     0.9481442557462058,
+     0.8754798759656764,
+     0.8431185706203709,
+     0.9128369075585997
+    ],
+    "straddlesOne": false
+   }
+  },
+  "client-rows/dec-tpl-on": {
+   "rps": {
+    "median": 1.1809794180269695,
+    "min": 1.140572951365756,
+    "max": 1.208791208791209,
+    "n": 5,
+    "samples": [
+     1.1444444444444446,
+     1.208791208791209,
+     1.140572951365756,
+     1.197802197802198,
+     1.1809794180269695
+    ],
+    "straddlesOne": false
+   },
+   "ttfb": {
+    "median": 0.8865838957497081,
+    "min": 0.8464925788624365,
+    "max": 0.9845618635614323,
+    "n": 5,
+    "samples": [
+     0.9845618635614323,
+     0.8865838957497081,
+     0.8705787578182405,
+     0.8464925788624365,
+     0.9344103823519708
+    ],
+    "straddlesOne": false
+   },
+   "total": {
+    "median": 0.8852889841159414,
+    "min": 0.8674185463609027,
+    "max": 0.9975686769197571,
+    "n": 5,
+    "samples": [
+     0.9975686769197571,
+     0.8852889841159414,
+     0.8677645867610607,
+     0.8674185463609027,
+     0.9323301522492727
+    ],
+    "straddlesOne": false
+   }
+  }
+ },
+ "errorsTotal": 0,
+ "browser": [
+  {
+   "v": "dec2-tpl-off",
+   "pg": "table",
+   "rows": 1000,
+   "interactive": [
+    "Row 99: 1",
+    "Row 599: 2",
+    10
+   ],
+   "nav": "ERR page.waitForURL: Timeout 30000ms exceeded.\n=========================== logs ===========================\nwaiting for navi",
+   "logs": [],
+   "nlogs": 0
+  },
+  {
+   "v": "dec2-tpl-off",
+   "pg": "client-rows",
+   "rows": 1000,
+   "interactive": [
+    "Row 99: 1",
+    "Row 599: 2",
+    10
+   ],
+   "nav": {
+    "forward": {
+     "rows": 1000,
+     "counter": "Row 99: 1"
+    },
+    "backRows": 1000,
+    "backCounter": "Row 199: 1",
+    "rscRequests": [
+     "/",
+     "/table",
+     "/static-table",
+     "/modal",
+     "/",
+     "/table",
+     "/static-table",
+     "/modal",
+     "/table"
+    ]
+   },
+   "logs": [],
+   "nlogs": 0
+  },
+  {
+   "v": "dec2-tpl-off",
+   "pg": "modal",
+   "modal": {
+    "clauses": 20,
+    "rscRequests": [
+     "/",
+     "/table",
+     "/static-table",
+     "/client-rows",
+     "/",
+     "/table",
+     "/static-table",
+     "/client-rows"
+    ]
+   },
+   "logs": [],
+   "nlogs": 0
+  },
+  {
+   "v": "dec2-tpl-on",
+   "pg": "table",
+   "domMatchesStock": true,
+   "rows": 1000,
+   "interactive": [
+    "Row 99: 1",
+    "Row 599: 2",
+    10
+   ],
+   "nav": "ERR page.waitForURL: Timeout 30000ms exceeded.\n=========================== logs ===========================\nwaiting for navi",
+   "logs": [],
+   "nlogs": 0
+  },
+  {
+   "v": "dec2-tpl-on",
+   "pg": "client-rows",
+   "domMatchesStock": true,
+   "rows": 1000,
+   "interactive": [
+    "Row 99: 1",
+    "Row 599: 2",
+    10
+   ],
+   "nav": {
+    "forward": {
+     "rows": 1000,
+     "counter": "Row 99: 1"
+    },
+    "backRows": 1000,
+    "backCounter": "Row 199: 1",
+    "rscRequests": [
+     "/",
+     "/table",
+     "/static-table",
+     "/modal",
+     "/",
+     "/modal",
+     "/static-table",
+     "/table",
+     "/table"
+    ]
+   },
+   "logs": [],
+   "nlogs": 0
+  },
+  {
+   "v": "dec2-tpl-on",
+   "pg": "modal",
+   "domMatchesStock": true,
+   "modal": {
+    "clauses": 20,
+    "rscRequests": [
+     "/",
+     "/table",
+     "/static-table",
+     "/client-rows",
+     "/",
+     "/client-rows",
+     "/table",
+     "/static-table"
+    ]
+   },
+   "logs": [],
+   "nlogs": 0
+  },
+  {
+   "v": "dec-tpl-on",
+   "pg": "table",
+   "domMatchesStock": false,
+   "rows": 1000,
+   "interactive": [
+    "Row 99: 1",
+    "Row 599: 2",
+    10
+   ],
+   "nav": "ERR page.waitForURL: Timeout 30000ms exceeded.\n=========================== logs ===========================\nwaiting for navi",
+   "logs": [],
+   "nlogs": 0
+  },
+  {
+   "v": "dec-tpl-on",
+   "pg": "client-rows",
+   "domMatchesStock": true,
+   "rows": 1000,
+   "interactive": [
+    "Row 99: 1",
+    "Row 599: 2",
+    10
+   ],
+   "nav": {
+    "forward": {
+     "rows": 1000,
+     "counter": "Row 99: 1"
+    },
+    "backRows": 1000,
+    "backCounter": "Row 199: 1",
+    "rscRequests": [
+     "/",
+     "/table",
+     "/static-table",
+     "/modal",
+     "/",
+     "/table",
+     "/static-table",
+     "/modal",
+     "/table"
+    ]
+   },
+   "logs": [],
+   "nlogs": 0
+  },
+  {
+   "v": "dec-tpl-on",
+   "pg": "modal",
+   "domMatchesStock": true,
+   "modal": {
+    "clauses": 20,
+    "rscRequests": [
+     "/",
+     "/table",
+     "/static-table",
+     "/client-rows",
+     "/",
+     "/table",
+     "/static-table",
+     "/client-rows"
+    ]
+   },
+   "logs": [],
+   "nlogs": 0
+  }
+ ]
+}
