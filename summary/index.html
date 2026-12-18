@@ -50,13 +50,13 @@ summary{cursor:pointer;font-weight:600}
 <div class="answer">
 <p>On first load, a React Server Components page sends its static markup twice: once as HTML, so the browser can paint, and again inside the Flight payload, so React can hydrate. For content that never changes on the client, the second copy is wasted bytes, server time and hydration work.</p>
 <p><b>The proposal:</b> a React flag, <code>enableFlightHTMLFirst</code>, and one option a framework passes on the Flight render that feeds its HTML. Flight writes a small stub in place of static host markup in the bytes for the browser, the HTML renderer still gets the real elements, and the browser adopts the DOM the HTML already contains. Navigations, refreshes and actions are unchanged, and so is every app that doesn't opt in.</p>
-<p><b>The result:</b> gzipped downloads 41% smaller across 41 test pages, a 1000-row table served at 2.7&ndash;2.9&times; the requests per second on Next.js and 3.6&ndash;4.1&times; on Waku (Waku last measured November 23), Next.js's own end-to-end suites passing with it on, and 14 of the 15 pages measured no more than 7% slower to hydrate (the 15th is explained under Hydration). It builds on Andrew Clark's Flight tee (<a href="https://github.com/react/react/pull/38313">react/react#38313</a>), which landed in React on November 30. It is an experiment in a fork, not part of React.</p>
+<p><b>The result:</b> gzipped downloads 41% smaller across 41 test pages, a 1000-row table served at 3.0&times; the requests per second on Next.js and 3.0&ndash;3.5&times; on Waku (both measured December 17), Next.js's own end-to-end suites passing with it on, and 14 of the 15 pages measured no more than 7% slower to hydrate (the 15th is explained under Hydration). It builds on Andrew Clark's Flight tee (<a href="https://github.com/react/react/pull/38313">react/react#38313</a>), which landed in React on November 30. It is an experiment in a fork, not part of React.</p>
 </div>
 
 <div class="stats">
 <div class="stat"><b>&minus;41%</b><span>gzip download, 41 test pages</span></div>
 <div class="stat"><b>&minus;61%</b><span>inlined Flight payload, 41 test pages</span></div>
-<div class="stat"><b>2.7&ndash;2.9&times;</b><span>Next.js requests/s, 1000-row table</span></div>
+<div class="stat"><b>3.0&times;</b><span>Next.js requests/s, 1000-row table</span></div>
 <div class="stat"><b>&minus;76%</b><span>hydration time, large server-rendered grid</span></div>
 </div>
 
@@ -165,17 +165,17 @@ createFromReadableStream(inlinedFlight, {onMissingHTML: () =&gt; refetchRoute()}
 <p class="cap"><code>attributes-styles-aria</code> is bimodal with the feature on: in every run since December 3, about half its loads finish hydrating in about 61 ms and the rest in about 84 ms, against 66&ndash;69 ms off, and the median lands in either group (&minus;7% in one run, +22% to +24% in the others, on both builds tested). Its script time is lower with the feature (113 ms against 120 ms), so the slow loads wait rather than do more work; the cause is not found yet. Of the rest, <code>blog-article</code> (+3% to +7% across runs) and <code>realistic-storefront</code> (+2% to +5%) are slower by more than the spread of their runs; on November 24 they measured +4% and +2%. An earlier build with a heavier stub and no size minimum hydrated <code>product-listing</code> in 145 ms, 87% slower than off; the one-hook stub and the size rules fixed that.</p>
 
 <h2>Server throughput</h2>
-<p>The test page is a 1000-row table rendered by Server Components, with inline CSS and JSON-LD. A second page renders its rows as Client Components, which can't be stubbed. Next.js: three runs on December 3; the figures are from the last, on React <code>af7e6d59c4</code>. The same build measured 2.79&ndash;2.94&times; across the three runs, so this ratio moves by about 5% between runs; Waku: two runs from November 23, not repeated. Ratios are against the same framework with the feature off, in the same round.</p>
+<p>The test page is a 1000-row table rendered by Server Components, with inline CSS and JSON-LD. A second page renders its rows as Client Components, which can't be stubbed. Measured December 17 on React <code>2fe1b69a09</code> (PR #28 after the performance pass below), canary channel with the flags on, Node 26.13. Each framework ran four servers side by side, with the order rotated each round: the feature off and on with this React, and the earlier build off and on. 16 connections, 10&nbsp;s after a 10&nbsp;s warm-up, 5 rounds, no request errors. Ratios are against the same framework with the feature off, in the same round. Next.js: one run. Waku: two runs.</p>
 <div class="tablewrap"><table>
 <thead><tr><th></th><th class="n">Next.js 16.4.6</th><th class="n">Waku 1.0.0-rc.4</th></tr></thead>
 <tbody>
-<tr><td>Requests/s, table</td><td class="n good">2.73&times; (2.65&ndash;2.95)</td><td class="n good">4.07&times;, 3.62&times;</td></tr>
-<tr><td>Time to first byte, table</td><td class="n good">0.44&times; (0.33&ndash;0.48)</td><td class="n good">0.35&times;, 0.37&times;</td></tr>
-<tr><td>Requests/s, Client Component rows</td><td class="n good">1.11&times; (1.08&ndash;1.28)</td><td class="n good">1.58&times;, 1.49&times;</td></tr>
-<tr><td>Inlined Flight, table</td><td class="n">765,381 &rarr; 26,297 B</td><td class="n">823,655 &rarr; 19,066 B</td></tr>
-<tr><td>Gzip HTML, table</td><td class="n">108,847 &rarr; 55,401 B</td><td class="n">130,411 &rarr; 60,693 B</td></tr>
+<tr><td>Requests/s, table</td><td class="n good">3.04&times; (2.75&ndash;3.31)</td><td class="n good">3.04&times;, 3.47&times;</td></tr>
+<tr><td>Time to first byte, table</td><td class="n good">0.38&times; (0.24&ndash;0.45)</td><td class="n good">0.43&times;, 0.43&times;</td></tr>
+<tr><td>Requests/s, Client Component rows</td><td class="n good">1.13&times; (0.95&ndash;1.20)</td><td class="n good">1.53&times;, 1.56&times;</td></tr>
+<tr><td>Inlined Flight, table</td><td class="n">765,356 &rarr; 26,254 B</td><td class="n">823,655 &rarr; 19,066 B</td></tr>
+<tr><td>Gzip HTML, table</td><td class="n">108,804 &rarr; 55,334 B</td><td class="n">130,411 &rarr; 63,572 B</td></tr>
 </tbody></table></div>
-<p class="cap">The server writes less, and SSR no longer parses the payload. In-process, one render of the table takes 16.3 ms with HTML-first and the tee, 34.5 ms with the tee alone, and 41.1 ms with neither. The Client Component page gains from the tee, which skips parsing the props that stay in the payload.</p>
+<p class="cap"><b>Against the earlier builds, in the same rounds:</b> on Next.js, the December 3 build (React <code>af7e6d59c4</code>) measured 2.87&times; on the table and 1.06&times; on Client Component rows. The new build is 1.04&times; and 1.07&times; faster than it. On Waku, the new build is 1.03&times; faster than the same React at <code>af7e6d59c4</code> on the table and equal on Client Component rows. Waku's table ratio is lower than the 3.6&ndash;4.1&times; published for November 23 (React <code>d5dd0f51</code>): run side by side, the November 23 build reached 3.60&times; and 4.06&times;, and the December 3 React is 0.83&times; of it in every round, with 25&nbsp;KB more raw HTML (606,480 &rarr; 631,870&nbsp;B). So the drop came between November 23 and December 3, not from the performance pass; its cause is not found yet. Next.js wasn't measured on <code>d5dd0f51</code>. The Next.js packages were rebuilt the way they were on December 3 (React vendored into Next with <code>ncc-compiled</code>, so Next's own server runtime carries the new React). In-process, one render of the table takes 16.3&nbsp;ms with HTML-first and the tee, 34.5&nbsp;ms with the tee alone, and 41.1&nbsp;ms with neither (December 3). The Client Component page gains from the tee, which skips parsing the props that stay in the payload.</p>
 
 <h3>Next.js details</h3>
 <p>The patch is on branch <a href="https://github.com/MaxwellCohen/next.js/compare/54b876b6b1...html-first/16.4-tee-signal"><code>html-first/16.4-tee-signal</code></a>, turned on with <code>experimental.htmlFirstFlight: true</code>.</p>
