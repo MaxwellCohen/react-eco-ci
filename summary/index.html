@@ -44,7 +44,7 @@ summary{cursor:pointer;font-weight:600}
 </head>
 <body>
 <main>
-<p class="sub">HTML-first React &middot; a proposal for React Server Components &middot; December 3, 2026</p>
+<p class="sub">HTML-first React &middot; a proposal for React Server Components &middot; December 3, 2026, performance pass December 17</p>
 <h1>HTML-first React: stop sending static markup twice</h1>
 
 <div class="answer">
@@ -198,6 +198,33 @@ createFromReadableStream(inlinedFlight, {onMissingHTML: () =&gt; refetchRoute()}
 <tr><td>DOM nodes left after leaving the table page</td><td class="n">255</td><td class="n">75</td></tr>
 </tbody></table></div>
 <p class="cap">The PPR pages were the reason for the id change above: with the id made during the render, a Cache Components resume never finished its response. The Chromium checks on <code>/ppr</code>, <code>/ppr-offpath</code> and <code>/static</code> show the DOM equal to off (comments ignored), no console messages, a working counter, and client navigation and Back with the same RSC requests as off.</p>
+
+<h2>Performance pass (December 17)</h2>
+<p>A profiling pass on HTML-first itself, measured against PR #28 as it was before the pass. Five changes, all behind the flag, with output bytes identical on every page:</p>
+<ul>
+<li><b>Taint checks:</b> Flight no longer hashes each static string against an empty taint registry. On a synthetic article with 100 fresh 8&nbsp;KB HTML sections, Flight is 10.6&times; faster and full SSR 1.83&times; (Node 24). Registered values are still checked.</li>
+<li><b>Browser patcher:</b> patching a stub no longer compares the same subtree again at every ancestor. Patching is 47&times; faster at 192 levels of nesting and navigation 14.7&times; faster on a deeply nested synthetic page; tables and grids gain 2&ndash;18%.</li>
+<li><b>Node writer:</b> short ASCII strings are written straight into the output buffer, skipping a <code>subarray</code> and a <code>TextEncoder</code> call.</li>
+<li><b>Fizz attributes:</b> each attribute is one chunk instead of five, and short chunks are counted, copied and escaped in JavaScript instead of native calls or a regular expression.</li>
+<li><b>Parser-nesting check:</b> <code>findParserNesting</code> skips a WeakMap lookup per element until some element has been marked not static.</li>
+</ul>
+<div class="tablewrap"><table>
+<thead><tr><th>Page</th><th class="n">Flight before</th><th class="n">After</th><th class="n">Speedup</th><th class="n">Full SSR before</th><th class="n">After</th><th class="n">Speedup</th></tr></thead>
+<tbody>
+<tr><td>data-grid-server-cells</td><td class="n">5.9 ms</td><td class="n">4.0 ms</td><td class="n good">1.45&times;</td><td class="n">17.1 ms</td><td class="n">11.1 ms</td><td class="n good">1.54&times;</td></tr>
+<tr><td>huge-inline-svg</td><td class="n">2.6 ms</td><td class="n">2.5 ms</td><td class="n good">1.08&times;</td><td class="n">12.5 ms</td><td class="n">8.9 ms</td><td class="n good">1.41&times;</td></tr>
+<tr><td>server-table-client-rows</td><td class="n">2.9 ms</td><td class="n">2.4 ms</td><td class="n good">1.20&times;</td><td class="n">6.2 ms</td><td class="n">4.7 ms</td><td class="n good">1.32&times;</td></tr>
+<tr><td>wide-tree</td><td class="n">2.2 ms</td><td class="n">2.2 ms</td><td class="n">1.04&times;</td><td class="n">6.0 ms</td><td class="n">4.5 ms</td><td class="n good">1.33&times;</td></tr>
+<tr><td>i18n-text-heavy</td><td class="n">0.4 ms</td><td class="n">0.4 ms</td><td class="n">1.00&times;</td><td class="n">1.7 ms</td><td class="n">1.3 ms</td><td class="n good">1.31&times;</td></tr>
+<tr><td>docs-sidebar-toc</td><td class="n">1.5 ms</td><td class="n">1.2 ms</td><td class="n good">1.23&times;</td><td class="n">3.9 ms</td><td class="n">3.2 ms</td><td class="n good">1.23&times;</td></tr>
+<tr><td>realistic-storefront</td><td class="n">1.4 ms</td><td class="n">1.5 ms</td><td class="n">0.97&times;</td><td class="n">2.6 ms</td><td class="n">2.4 ms</td><td class="n good">1.08&times;</td></tr>
+<tr><td>product-listing</td><td class="n">10.9 ms</td><td class="n">10.9 ms</td><td class="n">1.01&times;</td><td class="n">21.8 ms</td><td class="n">20.9 ms</td><td class="n">1.05&times;</td></tr>
+<tr><td>data-grid-client-cells</td><td class="n">5.0 ms</td><td class="n">5.1 ms</td><td class="n">0.99&times;</td><td class="n">10.7 ms</td><td class="n">10.4 ms</td><td class="n">1.03&times;</td></tr>
+<tr><td>blog-article</td><td class="n">3.9 ms</td><td class="n">4.1 ms</td><td class="n">0.95&times;</td><td class="n">6.8 ms</td><td class="n">6.7 ms</td><td class="n">1.01&times;</td></tr>
+<tr><td>marketing-style-jsonld</td><td class="n">0.7 ms</td><td class="n">0.6 ms</td><td class="n good">1.28&times;</td><td class="n">0.9 ms</td><td class="n">1.0 ms</td><td class="n">0.93&times;</td></tr>
+</tbody></table></div>
+<p class="cap">In-process benchmark (<code>fixtures/flight-ssr-bench</code>), full-size pages, production builds on Node 26.13, median of 48 renders per build with the two builds alternating. "Full SSR" is Flight through the tee into Fizz, to the last byte of HTML. Ratios move by about 5% between runs, so results within that, such as <code>marketing-style-jsonld</code> at under 1&nbsp;ms, are noise. The first four changes are on all four HTML-first PRs; the parser-nesting change is on #28 and #30 only, since #24 and #29 have no such walk. HTML-first and Flight tests pass in development and production on every branch.</p>
+<p>A 10&times; overall SSR gain is not available from here. Plain Fizz with no Flight at all takes 10.1&nbsp;ms of the grid&rsquo;s 17.2&nbsp;ms, so removing every Flight cost would make SSR at most about 1.7&times; faster. The largest HTML-first cost left is the copy that gives the reader its own elements, made from one read of each prop; a test holds it to that, so its cache can&rsquo;t be skipped. Hydration does scale: at 4,000 rows (80,000 cells), the server-rendered grid hydrates 10.3&times; faster with the feature on than off.</p>
 
 <h2>Correctness</h2>
 <ul>
